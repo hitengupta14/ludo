@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#172033" />
+  <title>Ludo — Local Game Night</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">LOCAL PASS & PLAY</p>
+        <h1>Ludo</h1>
+      </div>
+      <button id="new-game" class="new-game" type="button">New game</button>
+    </header>
+
+    <section id="setup" class="setup-card" aria-label="Game setup">
+      <div>
+        <p class="setup-kicker">Players</p>
+        <h2>Who is playing?</h2>
+        <p>Choose 2–4 local players. Colours are added clockwise.</p>
+      </div>
+      <div class="player-picker" role="group" aria-label="Number of players">
+        <button type="button" data-count="2" class="selected">2</button>
+        <button type="button" data-count="3">3</button>
+        <button type="button" data-count="4">4</button>
+      </div>
+      <button id="start-game" class="primary" type="button">Start game</button>
+    </section>
+
+    <section id="game" class="game hidden" aria-live="polite">
+      <aside class="sidebar">
+        <div id="turn-card" class="turn-card red">
+          <p class="eyebrow">CURRENT TURN</p>
+          <h2 id="turn-name">Red</h2>
+          <p id="turn-help">Roll the dice to begin.</p>
+        </div>
+
+        <div class="dice-area">
+          <button id="dice" class="dice" type="button" aria-label="Roll dice" aria-disabled="false">
+            <span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span>
+            <span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span>
+            <span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span>
+          </button>
+          <button id="roll-button" class="primary roll-button" type="button">Roll dice</button>
+          <p id="roll-result" class="roll-result">Waiting for Red</p>
+        </div>
+
+        <div class="score-panel">
+          <p class="eyebrow">PROGRESS</p>
+          <div id="scores" class="scores"></div>
+        </div>
+      </aside>
+
+      <section class="board-wrap" aria-label="Ludo board">
+        <div id="board" class="board"></div>
+      </section>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="script.js"></script>
+</body>
+</html>
