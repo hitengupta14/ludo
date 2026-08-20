@@ -8,7 +8,7 @@ const HOME_LANES = {red:[[7,1],[7,2],[7,3],[7,4],[7,5]],green:[[1,7],[2,7],[3,7]
 const SAFE = new Set([0,8,13,21,26,34,39,47]);
 const FINISH_POSITION = 56, FIRST_HOME_POSITION = 51, LAST_TRACK_POSITION = 50;
 const $ = s => document.querySelector(s);
-let game, user, roomChannel, toastTimer, playerCount = 2;
+let game, user, roomChannel, toastTimer, botTimer, playerCount = 2, botCount = 0, gameMode = 'online';
 
 function createBoard() {
   const board = $('#board'); board.innerHTML = '';
@@ -75,14 +75,14 @@ async function ensureSession() {
   const {data,error} = await supabase.auth.signInAnonymously(); if (error) throw new Error('Enable Anonymous Sign-Ins in Supabase Authentication, then try again.'); user = data.user; return user;
 }
 function mapGame(row, playerRows) {
-  const players = playerRows.sort((a,b) => a.seat - b.seat).map(row => ({...COLORS.find(c => c.id === row.color),seat:row.seat,name:row.display_name,finished:row.finished,tokens:row.tokens.map((pos,id) => ({id,pos}))}));
+  const players = playerRows.sort((a,b) => a.seat - b.seat).map(row => ({...COLORS.find(c => c.id === row.color),seat:row.seat,name:row.display_name,finished:row.finished,isBot:row.is_bot,tokens:row.tokens.map((pos,id) => ({id,pos}))}));
   const mine = playerRows.find(row => row.user_id === user.id);
   return {id:row.id,roomCode:row.room_code,playerCount:row.player_count,status:row.status,turn:row.current_seat,roll:row.roll,awaitingMove:row.awaiting_move,notice:row.notice,locked:false,players,me:mine ? players.find(p => p.seat === mine.seat) : null};
 }
 async function sync() {
   if (!game?.id) return; const id = game.id;
   const [{data:room,error:roomError},{data:players,error:playerError}] = await Promise.all([supabase.from('ludo_games').select('*').eq('id',id).single(),supabase.from('ludo_players').select('*').eq('game_id',id).order('seat')]);
-  if (roomError || playerError || !room) { notify('Unable to synchronize this room.'); return; } game = mapGame(room,players); render();
+  if (roomError || playerError || !room) { notify('Unable to synchronize this room.'); return; } game = mapGame(room,players); render(); scheduleBot();
 }
 function subscribe(id) {
   roomChannel?.unsubscribe(); roomChannel = supabase.channel(`ludo-room-${id}`).on('postgres_changes',{event:'*',schema:'public',table:'ludo_games',filter:`id=eq.${id}`},sync).on('postgres_changes',{event:'*',schema:'public',table:'ludo_players',filter:`game_id=eq.${id}`},sync).subscribe();
@@ -90,7 +90,7 @@ function subscribe(id) {
 async function enterRoom(id) { game = {id}; createBoard(); $('#setup').classList.add('hidden'); $('#game').classList.remove('hidden'); subscribe(id); await sync(); }
 async function createRoom() {
   const name = nameValue(); if (!name) return setupMessage('Enter a name before creating a room.');
-  try { setupMessage('Creating your room…'); await ensureSession(); const {data,error} = await supabase.rpc('ludo_create_room',{p_player_count:playerCount,p_display_name:name}); if (error) throw error; await enterRoom(data.game_id); } catch (error) { setupMessage(error.message || 'Could not create the room.'); }
+  try { setupMessage(gameMode === 'bot' ? 'Starting your bot game…' : 'Creating your room…'); await ensureSession(); const {data,error} = await supabase.rpc('ludo_create_room',{p_player_count:playerCount,p_bot_count:botCount,p_display_name:name}); if (error) throw error; await enterRoom(data.game_id); } catch (error) { setupMessage(error.message || 'Could not create the room.'); }
 }
 async function joinRoom() {
   const name = nameValue(), code = $('#room-code').value.trim().toUpperCase(); if (!name || code.length !== 6) return setupMessage('Enter your name and a six-character room code.');
@@ -104,7 +104,38 @@ async function moveToken(tokenIndex) {
   if (!myTurn() || !game.awaitingMove || game.locked) return; game.locked = true; render();
   const {error} = await supabase.rpc('ludo_move_token',{p_game_id:game.id,p_token_index:tokenIndex}); if (error) { game.locked = false; render(); notify(error.message || 'That move could not be accepted.'); return; } await sync();
 }
-document.querySelectorAll('[data-count]').forEach(button => button.addEventListener('click',() => { playerCount = Number(button.dataset.count); document.querySelectorAll('[data-count]').forEach(item => item.classList.toggle('selected',item === button)); }));
+function scheduleBot() {
+  clearTimeout(botTimer); const player = game && currentPlayer();
+  if (game?.status === 'active' && player?.isBot && !game.locked) botTimer = setTimeout(runBotTurn, 650);
+}
+function chooseBotToken() {
+  return legalTokens().sort((a, b) => {
+    const aScore = a.pos === -1 ? 0 : a.pos, bScore = b.pos === -1 ? 0 : b.pos;
+    return bScore - aScore;
+  })[0];
+}
+async function runBotTurn() {
+  const player = game && currentPlayer(); if (!player?.isBot || game.status !== 'active') return;
+  const {error} = await supabase.rpc('ludo_roll',{p_game_id:game.id,p_bot:true});
+  if (error) return; await sync();
+  if (!game?.awaitingMove || !currentPlayer()?.isBot) return;
+  const token = chooseBotToken(); if (!token) return;
+  await new Promise(resolve => setTimeout(resolve, 500));
+  const moved = await supabase.rpc('ludo_move_token',{p_game_id:game.id,p_token_index:token.id,p_bot:true});
+  if (!moved.error) await sync();
+}
+document.querySelectorAll('[data-count]').forEach(button => button.addEventListener('click',() => { playerCount = Number(button.dataset.count); document.querySelectorAll('[data-count]').forEach(item => item.classList.toggle('selected',item === button)); updateBotOptions(); }));
+function updateBotOptions() {
+  botCount = Math.min(botCount, playerCount - 1); $('#bot-count').value = String(botCount);
+  [...$('#bot-count').options].forEach(option => { option.disabled = Number(option.value) > playerCount - 1; });
+}
+document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => {
+  gameMode = button.dataset.mode; document.querySelectorAll('[data-mode]').forEach(item => item.classList.toggle('selected', item === button));
+  if (gameMode === 'bot') { playerCount = 2; botCount = 1; document.querySelectorAll('[data-count]').forEach(item => item.classList.toggle('selected', Number(item.dataset.count) === 2)); }
+  $('#start-game').textContent = gameMode === 'bot' ? 'Play now' : 'Create room'; updateBotOptions();
+}));
+$('#bot-count').addEventListener('change', event => { botCount = Number(event.target.value); });
 $('#start-game').addEventListener('click',createRoom); $('#join-game').addEventListener('click',joinRoom); $('#room-code').addEventListener('input',event => { event.target.value = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''); });
 $('#new-game').addEventListener('click',() => { roomChannel?.unsubscribe(); roomChannel = null; game = null; $('#game').classList.add('hidden'); $('#setup').classList.remove('hidden'); setupMessage(); });
 $('#dice').addEventListener('click',rollDice); $('#roll-button').addEventListener('click',rollDice);
+updateBotOptions();

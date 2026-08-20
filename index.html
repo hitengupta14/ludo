@@ -22,14 +22,28 @@
         <p class="setup-kicker">ONLINE ROOM</p>
         <h2>Play from anywhere</h2>
         <p>Create a room and share its six-character code, or join a friend’s room.</p>
+        <div class="mode-switch" role="group" aria-label="Game mode">
+          <button class="selected" type="button" data-mode="online">Online room</button>
+          <button type="button" data-mode="bot">Play a bot</button>
+        </div>
         <label class="field-label" for="player-name">Your name</label>
         <input id="player-name" class="text-input" maxlength="18" placeholder="Player name" autocomplete="nickname" />
       </div>
       <div class="player-picker" role="group" aria-label="Number of players">
+        <span class="picker-label">Seats</span>
         <button type="button" data-count="2" class="selected">2</button>
         <button type="button" data-count="3">3</button>
         <button type="button" data-count="4">4</button>
       </div>
+      <label class="bot-picker" for="bot-count">
+        <span>Computer players</span>
+        <select id="bot-count">
+          <option value="0">No bots</option>
+          <option value="1">1 bot</option>
+          <option value="2">2 bots</option>
+          <option value="3">3 bots</option>
+        </select>
+      </label>
       <div class="room-actions">
         <button id="start-game" class="primary" type="button">Create room</button>
         <div class="join-row">
