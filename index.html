@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#172033" />
-  <title>Ludo — Local Game Night</title>
+  <title>Ludo — Online Multiplayer</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <main class="app-shell">
     <header class="topbar">
       <div>
-        <p class="eyebrow">LOCAL PASS & PLAY</p>
+        <p class="eyebrow">ONLINE MULTIPLAYER</p>
         <h1>Ludo</h1>
       </div>
       <button id="new-game" class="new-game" type="button">New game</button>
@@ -19,16 +19,25 @@
 
     <section id="setup" class="setup-card" aria-label="Game setup">
       <div>
-        <p class="setup-kicker">Players</p>
-        <h2>Who is playing?</h2>
-        <p>Choose 2–4 local players. Colours are added clockwise.</p>
+        <p class="setup-kicker">ONLINE ROOM</p>
+        <h2>Play from anywhere</h2>
+        <p>Create a room and share its six-character code, or join a friend’s room.</p>
+        <label class="field-label" for="player-name">Your name</label>
+        <input id="player-name" class="text-input" maxlength="18" placeholder="Player name" autocomplete="nickname" />
       </div>
       <div class="player-picker" role="group" aria-label="Number of players">
         <button type="button" data-count="2" class="selected">2</button>
         <button type="button" data-count="3">3</button>
         <button type="button" data-count="4">4</button>
       </div>
-      <button id="start-game" class="primary" type="button">Start game</button>
+      <div class="room-actions">
+        <button id="start-game" class="primary" type="button">Create room</button>
+        <div class="join-row">
+          <input id="room-code" class="text-input" maxlength="6" placeholder="ROOM CODE" autocomplete="off" />
+          <button id="join-game" class="new-game" type="button">Join</button>
+        </div>
+      </div>
+      <p id="setup-message" class="setup-message" role="status"></p>
     </section>
 
     <section id="game" class="game hidden" aria-live="polite">
@@ -37,6 +46,7 @@
           <p class="eyebrow">CURRENT TURN</p>
           <h2 id="turn-name">Red</h2>
           <p id="turn-help">Roll the dice to begin.</p>
+          <p id="room-label" class="room-label"></p>
         </div>
 
         <div class="dice-area">
