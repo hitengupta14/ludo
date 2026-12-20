@@ -1,0 +1,31 @@
+{
+  "name": "ludo",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc -p jsconfig.json",
+    "test": "node --test 'tests/unit/*.test.mjs'",
+    "test:e2e": "playwright test",
+    "check": "npm run lint && npm run typecheck && npm test && npm run test:e2e",
+    "vendor": "node scripts/vendor.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@eslint/js": "^10.0.1",
+    "@fontsource-variable/baloo-2": "^5.3.1",
+    "@fontsource/modak": "^5.3.1",
+    "@playwright/test": "^1.66.1",
+    "@supabase/supabase-js": "^2.120.1",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "pg": "^8.23.1",
+    "typescript": "^7.1.2"
+  }
+}

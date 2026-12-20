@@ -2,89 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#172033" />
-  <title>Ludo — Online Multiplayer</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <meta name="theme-color" content="#0c4a48" />
+  <meta name="description" content="Play Ludo online with friends, strangers or bots." />
+  <title>Ludo</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preload" href="fonts/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="module" src="src/main.js"></script>
 </head>
 <body>
-  <main class="app-shell">
-    <header class="topbar">
-      <div>
-        <p class="eyebrow">ONLINE MULTIPLAYER</p>
-        <h1>Ludo</h1>
-      </div>
-      <button id="new-game" class="new-game" type="button">New game</button>
-    </header>
-
-    <section id="setup" class="setup-card" aria-label="Game setup">
-      <div>
-        <p class="setup-kicker">ONLINE ROOM</p>
-        <h2>Play from anywhere</h2>
-        <p>Create a room and share its six-character code, or join a friend’s room.</p>
-        <div class="mode-switch" role="group" aria-label="Game mode">
-          <button class="selected" type="button" data-mode="online">Online room</button>
-          <button type="button" data-mode="bot">Play a bot</button>
-        </div>
-        <label class="field-label" for="player-name">Your name</label>
-        <input id="player-name" class="text-input" maxlength="18" placeholder="Player name" autocomplete="nickname" />
-      </div>
-      <div class="player-picker" role="group" aria-label="Number of players">
-        <span class="picker-label">Seats</span>
-        <button type="button" data-count="2" class="selected">2</button>
-        <button type="button" data-count="3">3</button>
-        <button type="button" data-count="4">4</button>
-      </div>
-      <label class="bot-picker" for="bot-count">
-        <span>Computer players</span>
-        <select id="bot-count">
-          <option value="0">No bots</option>
-          <option value="1">1 bot</option>
-          <option value="2">2 bots</option>
-          <option value="3">3 bots</option>
-        </select>
-      </label>
-      <div class="room-actions">
-        <button id="start-game" class="primary" type="button">Create room</button>
-        <div class="join-row">
-          <input id="room-code" class="text-input" maxlength="6" placeholder="ROOM CODE" autocomplete="off" />
-          <button id="join-game" class="new-game" type="button">Join</button>
-        </div>
-      </div>
-      <p id="setup-message" class="setup-message" role="status"></p>
-    </section>
-
-    <section id="game" class="game hidden" aria-live="polite">
-      <aside class="sidebar">
-        <div id="turn-card" class="turn-card red">
-          <p class="eyebrow">CURRENT TURN</p>
-          <h2 id="turn-name">Red</h2>
-          <p id="turn-help">Roll the dice to begin.</p>
-          <p id="room-label" class="room-label"></p>
-        </div>
-
-        <div class="dice-area">
-          <button id="dice" class="dice" type="button" aria-label="Roll dice" aria-disabled="false">
-            <span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span>
-            <span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span>
-            <span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span>
-          </button>
-          <button id="roll-button" class="primary roll-button" type="button">Roll dice</button>
-          <p id="roll-result" class="roll-result">Waiting for Red</p>
-        </div>
-
-        <div class="score-panel">
-          <p class="eyebrow">PROGRESS</p>
-          <div id="scores" class="scores"></div>
-        </div>
-      </aside>
-
-      <section class="board-wrap" aria-label="Ludo board">
-        <div id="board" class="board"></div>
-      </section>
-    </section>
-  </main>
-  <div id="toast" class="toast" role="status"></div>
-  <script type="module" src="script.js"></script>
+  <nav id="nav" aria-label="Main"></nav>
+  <main id="view"></main>
+  <div id="toasts" role="status" aria-live="polite"></div>
+  <noscript>Ludo needs JavaScript to run.</noscript>
 </body>
 </html>

@@ -1,0 +1,6 @@
+{
+  "compilerOptions": { "checkJs": true, "noEmit": true, "strict": false, "target": "ES2022", "module": "NodeNext", "moduleResolution": "NodeNext",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"], "types": ["node"], "skipLibCheck": true, "maxNodeModuleJsDepth": 0 },
+  "include": ["src", "scripts", "tests", "*.js"],
+  "exclude": ["vendor", "node_modules"]
+}
